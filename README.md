@@ -1,40 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# ShopSphere — ITI E-Commerce
 
-## Getting Started
+Next.js 16 App Router e-commerce app with MongoDB, CRUD API, search/filter/sort, SSR toasts, dark theme, and React 19 hooks.
 
-First, run the development server:
+## Prerequisites
+
+- Node.js 18+
+- MongoDB running locally (or a remote `MONGODB_URL`)
+
+## Setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Copy environment variables:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Seed the database (imports products from DummyJSON):
+
+```bash
+npm run seed
+```
+
+4. Start the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+## Features
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+| Feature | Route / File |
+|---------|----------------|
+| Product catalog | `/products` |
+| Search, filter, sort | `/products?q=&category=&sort=` |
+| Product detail | `/products/[id]` |
+| Admin CRUD | `/admin/products` |
+| REST API | `/api/products`, `/api/products/[id]` |
+| SSR news/quotes toasts | `layout.tsx` + `ToastHost` |
+| Dark theme toggle | Navbar sun/moon button |
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+## API
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# List products
+GET /api/products?q=phone&category=smartphones&sort=price-asc&limit=10
 
-## Learn More
+# Create
+POST /api/products
 
-To learn more about Next.js, take a look at the following resources:
+# Read / Update / Delete
+GET    /api/products/:id
+PUT    /api/products/:id
+DELETE /api/products/:id
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start development server |
+| `npm run build` | Production build |
+| `npm run seed` | Seed MongoDB with DummyJSON products |
+| `npm run lint` | Run ESLint |
 
-## Deploy on Vercel
+## Tech Stack
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+- Next.js 16 (App Router)
+- React 19 (`useActionState`, `useTransition`, `useOptimistic`, `useDeferredValue`)
+- MongoDB + Mongoose
+- Tailwind CSS v4
+- next-themes

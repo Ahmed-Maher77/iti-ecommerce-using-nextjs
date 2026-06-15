@@ -1,30 +1,15 @@
 import Link from 'next/link';
 import Container from '@/components/Container';
 import ProductCard from '@/components/ProductCard';
-import { Product } from '@/types/product';
+import { getProductsFromDb } from '@/lib/product-service';
 
-async function getFeaturedProducts(): Promise<Product[]> {
-  try {
-    const res = await fetch('https://dummyjson.com/products?limit=4', {
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) {
-      throw new Error('Failed to fetch products');
-    }
-    const data = await res.json();
-    return data.products;
-  } catch (error) {
-    console.error('Error fetching featured products:', error);
-    return [];
-  }
-}
+export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const featuredProducts = await getFeaturedProducts();
+  const featuredProducts = await getProductsFromDb({ limit: 4 });
 
   return (
     <div className="pb-16">
-      {/* Hero Section */}
       <section className="relative border-b border-[var(--color-border)] bg-[var(--color-surface)]">
         <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32 lg:px-8 lg:py-40">
           <div className="mx-auto max-w-3xl text-center">
@@ -68,7 +53,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Featured Products Section */}
       <section id="featured" className="mt-20 md:mt-28">
         <Container>
           <div className="flex flex-col items-center text-center mb-12">
@@ -82,8 +66,8 @@ export default async function HomePage() {
 
           {featuredProducts.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {featuredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {featuredProducts.map((product, index) => (
+                <ProductCard key={product.id} product={product} priority={index < 4} />
               ))}
             </div>
           ) : (
@@ -91,7 +75,9 @@ export default async function HomePage() {
               <svg className="w-12 h-12 text-[var(--color-border-strong)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <p className="mt-4 text-lg text-[var(--color-text-muted)]">No products found. Please try again later.</p>
+              <p className="mt-4 text-lg text-[var(--color-text-muted)]">
+                No products yet. Run <code className="text-sm">npm run seed</code> to populate the database.
+              </p>
             </div>
           )}
 

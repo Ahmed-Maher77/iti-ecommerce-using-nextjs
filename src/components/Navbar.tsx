@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Container from './Container';
+import ThemeToggle from './ThemeToggle';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -12,6 +13,7 @@ export default function Navbar() {
   const navLinks = [
     { href: '/', label: 'Home' },
     { href: '/products', label: 'Products' },
+    { href: '/admin/products', label: 'Admin' },
   ];
 
   const isActive = (href: string) => {
@@ -45,7 +47,7 @@ export default function Navbar() {
             </Link>
           </div>
 
-          <div className="hidden md:flex md:items-center md:gap-1">
+          <div className="hidden md:flex md:items-center md:gap-2">
             {navLinks.map((link) => {
               const active = isActive(link.href);
               return (
@@ -65,9 +67,11 @@ export default function Navbar() {
                 </Link>
               );
             })}
+            <ThemeToggle />
           </div>
 
-          <div className="flex md:hidden">
+          <div className="flex items-center gap-2 md:hidden">
+            <ThemeToggle />
             <button
               onClick={() => setIsOpen(!isOpen)}
               type="button"

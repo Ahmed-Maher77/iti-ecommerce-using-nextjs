@@ -3,45 +3,16 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Container from '@/components/Container';
-import { Product } from '@/types/product';
+import { getProductByIdFromDb } from '@/lib/product-service';
 
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-async function getProduct(id: string): Promise<Product | null> {
-  try {
-    const res = await fetch(`https://dummyjson.com/products/${id}`, {
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) {
-      if (res.status === 404) {
-        return null;
-      }
-      throw new Error(`Failed to fetch product with id: ${id}`);
-    }
-    return await res.json();
-  } catch (error) {
-    console.error('Error fetching product:', error);
-    return null;
-  }
-}
-
-// Generate static params for the first 30 products (SSG pre-render)
-export async function generateStaticParams() {
-  try {
-    const res = await fetch('https://dummyjson.com/products?limit=30');
-    if (!res.ok) return [];
-    const data = await res.json();
-    return data.products.map((product: Product) => ({
-      id: product.id.toString(),
-    }));
-  } catch (error) {
-    console.error('Error generating static params:', error);
-    return [];
-  }
+async function getProduct(id: string) {
+  return getProductByIdFromDb(id);
 }
 
 // Dynamic SEO metadata generation
