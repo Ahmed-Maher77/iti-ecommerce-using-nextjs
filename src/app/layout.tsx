@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ThemeProvider from '@/components/ThemeProvider';
+import SessionProvider from '@/components/SessionProvider';
 import ToastHost from '@/components/ToastHost';
 import { getFeed } from '@/lib/fetch-feed';
 import './globals.css';
@@ -25,10 +26,12 @@ export default async function RootLayout({
     <html lang="en" className="h-full scroll-smooth" suppressHydrationWarning>
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <ThemeProvider>
-          <ToastHost quotes={feed.quotes} news={feed.news} />
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <SessionProvider>
+            <ToastHost quotes={feed.quotes} news={feed.news} />
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </SessionProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -1,11 +1,12 @@
 # ShopSphere — ITI E-Commerce
 
-Next.js 16 App Router e-commerce app with MongoDB, CRUD API, search/filter/sort, SSR toasts, dark theme, and React 19 hooks.
+Next.js 16 App Router e-commerce app with MongoDB, CRUD API, search/filter/sort, SSR toasts, dark theme, React 19 hooks, and NextAuth (Google + Facebook).
 
 ## Prerequisites
 
 - Node.js 18+
 - MongoDB running locally (or a remote `MONGODB_URL`)
+- Google & Facebook OAuth apps (for sign-in)
 
 ## Setup
 
@@ -15,11 +16,22 @@ Next.js 16 App Router e-commerce app with MongoDB, CRUD API, search/filter/sort,
 npm install
 ```
 
-2. Copy environment variables:
+2. Copy environment variables and fill in OAuth credentials:
 
 ```bash
 cp .env.example .env.local
 ```
+
+Generate `AUTH_SECRET`:
+
+```bash
+openssl rand -base64 32
+```
+
+OAuth redirect URIs (adjust port if needed):
+
+- Google: `http://localhost:3000/api/auth/callback/google`
+- Facebook: `http://localhost:3000/api/auth/callback/facebook`
 
 3. Seed the database (imports products from DummyJSON):
 
@@ -39,13 +51,21 @@ Open [http://localhost:3000](http://localhost:3000).
 
 | Feature | Route / File |
 |---------|----------------|
-| Product catalog | `/products` |
-| Search, filter, sort | `/products?q=&category=&sort=` |
+| Sign in (Google / Facebook) | `/login` |
+| Product catalog | `/products` (guests: 3 products) |
+| Search, filter, sort | `/products?q=&category=&sort=` (auth only) |
 | Product detail | `/products/[id]` |
-| Admin CRUD | `/admin/products` |
+| Admin CRUD | `/admin/products` (auth only) |
 | REST API | `/api/products`, `/api/products/[id]` |
 | SSR news/quotes toasts | `layout.tsx` + `ToastHost` |
 | Dark theme toggle | Navbar sun/moon button |
+
+## Auth behavior
+
+| Role | Catalog | Admin / CRUD |
+|------|---------|--------------|
+| Guest | 3 products, no search/filter | Blocked (redirect to `/login`) |
+| Signed in | Full catalog + filters | Full access |
 
 ## API
 
@@ -78,3 +98,4 @@ DELETE /api/products/:id
 - MongoDB + Mongoose
 - Tailwind CSS v4
 - next-themes
+- NextAuth.js v5 (Auth.js)

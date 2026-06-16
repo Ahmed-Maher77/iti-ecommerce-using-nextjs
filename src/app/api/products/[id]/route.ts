@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import dbConnect from '@/lib/mongodb';
 import Product from '@/models/product';
+import { requireAuth } from '@/lib/auth-guard';
+import { canGuestAccessProduct } from '@/lib/product-service';
 import { serializeProduct } from '@/lib/products';
 
 interface RouteContext {
@@ -14,6 +16,14 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json({ error: 'Invalid product ID' }, { status: 400 });
+    }
+
+    const { unauthorized } = await requireAuth();
+    if (unauthorized) {
+      const allowed = await canGuestAccessProduct(id);
+      if (!allowed) {
+        return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+      }
     }
 
     await dbConnect();
@@ -32,6 +42,9 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
 export async function PUT(request: NextRequest, context: RouteContext) {
   try {
+    const { unauthorized } = await requireAuth();
+    if (unauthorized) return unauthorized;
+
     const { id } = await context.params;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -80,6 +93,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
 export async function DELETE(_request: NextRequest, context: RouteContext) {
   try {
+    const { unauthorized } = await requireAuth();
+    if (unauthorized) return unauthorized;
+
     const { id } = await context.params;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {

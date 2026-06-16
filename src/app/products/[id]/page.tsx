@@ -3,7 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Container from '@/components/Container';
-import { getProductByIdFromDb } from '@/lib/product-service';
+import { auth } from '@/auth';
+import { canGuestAccessProduct, getProductByIdFromDb } from '@/lib/product-service';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +36,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProductDetailPage({ params }: PageProps) {
   const { id } = await params;
+  const session = await auth();
+  const isGuest = !session?.user;
+
+  if (isGuest) {
+    const allowed = await canGuestAccessProduct(id);
+    if (!allowed) {
+      notFound();
+    }
+  }
+
   const product = await getProduct(id);
 
   if (!product) {

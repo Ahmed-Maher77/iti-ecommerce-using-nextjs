@@ -3,17 +3,21 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import Container from './Container';
 import ThemeToggle from './ThemeToggle';
+import AuthButton from './AuthButton';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+  const { data: session } = useSession();
+  const isAuthenticated = Boolean(session?.user);
 
   const navLinks = [
     { href: '/', label: 'Home' },
     { href: '/products', label: 'Products' },
-    { href: '/admin/products', label: 'Admin' },
+    ...(isAuthenticated ? [{ href: '/admin/products', label: 'Admin' }] : []),
   ];
 
   const isActive = (href: string) => {
@@ -68,9 +72,11 @@ export default function Navbar() {
               );
             })}
             <ThemeToggle />
+            <AuthButton />
           </div>
 
           <div className="flex items-center gap-2 md:hidden">
+            <AuthButton />
             <ThemeToggle />
             <button
               onClick={() => setIsOpen(!isOpen)}

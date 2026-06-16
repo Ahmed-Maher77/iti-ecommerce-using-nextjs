@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Product from '@/models/product';
+import { requireAuth } from '@/lib/auth-guard';
+import { GUEST_PRODUCT_LIMIT } from '@/lib/constants';
 import {
   buildProductFilter,
   buildProductSort,
@@ -17,7 +19,18 @@ export async function GET(request: NextRequest) {
     const category = searchParams.get('category') ?? undefined;
     const sort = (searchParams.get('sort') as SortOption) ?? undefined;
     const limitParam = searchParams.get('limit');
-    const limit = limitParam ? parseInt(limitParam, 10) : undefined;
+    let limit = limitParam ? parseInt(limitParam, 10) : undefined;
+
+    const { unauthorized } = await requireAuth();
+    if (unauthorized) {
+      limit = limit ?? GUEST_PRODUCT_LIMIT;
+      if (q || category || sort) {
+        return NextResponse.json(
+          { error: 'Sign in to search, filter, or sort products' },
+          { status: 401 }
+        );
+      }
+    }
 
     const filter = buildProductFilter({ q, category, sort });
     const sortObj = buildProductSort(sort);
@@ -42,6 +55,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const { unauthorized } = await requireAuth();
+    if (unauthorized) return unauthorized;
+
     await dbConnect();
     const body = await request.json();
 

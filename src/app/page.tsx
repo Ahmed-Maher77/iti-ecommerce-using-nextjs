@@ -1,12 +1,17 @@
 import Link from 'next/link';
 import Container from '@/components/Container';
 import ProductCard from '@/components/ProductCard';
+import { auth } from '@/auth';
 import { getProductsFromDb } from '@/lib/product-service';
+import { GUEST_PRODUCT_LIMIT } from '@/lib/constants';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const featuredProducts = await getProductsFromDb({ limit: 4 });
+  const session = await auth();
+  const isGuest = !session?.user;
+  const limit = isGuest ? GUEST_PRODUCT_LIMIT : 4;
+  const featuredProducts = await getProductsFromDb({ limit });
 
   return (
     <div className="pb-16">
@@ -42,12 +47,14 @@ export default async function HomePage() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
                 </svg>
               </Link>
-              <Link
-                href="#featured"
-                className="inline-flex items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-6 py-3 text-base font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface)] transition-all"
-              >
-                Explore Featured
-              </Link>
+              {isGuest && (
+                <Link
+                  href="/login"
+                  className="inline-flex items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-6 py-3 text-base font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface)] transition-all"
+                >
+                  Sign in for full catalog
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -60,7 +67,9 @@ export default async function HomePage() {
               Featured Products
             </h2>
             <p className="mt-4 max-w-2xl text-base text-[var(--color-text-muted)]">
-              Browse our handpicked selection of top-selling products. High quality guaranteed.
+              {isGuest
+                ? `Preview ${GUEST_PRODUCT_LIMIT} handpicked products — sign in to see more.`
+                : 'Browse our handpicked selection of top-selling products. High quality guaranteed.'}
             </p>
           </div>
 
